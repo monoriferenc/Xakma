@@ -106,3 +106,154 @@ body {
     margin-top: 0.5rem;
     display: none;
 }
+
+/* ==========================================
+   ESEMÉNYEK & NAPTÁR
+========================================== */
+
+.event-stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+
+
+/* Naptár rács */
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.calendar-weekday {
+    text-align: center;
+    padding: 8px 2px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+
+/* Naptár napjai */
+
+.calendar-day {
+    min-width: 0;
+    min-height: 105px;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid #e9edf3;
+    border-radius: 9px;
+    transition: background .2s, border-color .2s;
+}
+
+.calendar-day:hover {
+    background: #f8fafc;
+    border-color: var(--primary-accent);
+}
+
+.calendar-day-number {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.calendar-other-month {
+    background: #f8fafc;
+    opacity: .45;
+}
+
+.calendar-today {
+    background: #eff6ff;
+    border: 2px solid var(--primary-accent);
+}
+
+
+/* Naptáresemények */
+
+.calendar-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 5px;
+}
+
+.calendar-event {
+    padding: 3px 4px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* Közelgő események */
+
+.upcoming-event-item {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.upcoming-event-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.event-date-box {
+    min-width: 52px;
+    height: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border-radius: 10px;
+    color: #334155;
+}
+
+.event-date-box strong {
+    font-size: 1.3rem;
+    line-height: 1.2;
+}
+
+.event-date-box span {
+    font-size: 0.7rem;
+    color: #64748b;
+}
+
+
+/* Mobilnézet */
+
+@media (max-width: 575.98px) {
+
+    .calendar-grid {
+        gap: 2px;
+    }
+
+    .calendar-day {
+        min-height: 70px;
+        padding: 3px;
+        border-radius: 5px;
+    }
+
+    .calendar-day-number {
+        font-size: 0.7rem;
+    }
+
+    .calendar-event {
+        font-size: 0.55rem;
+        padding: 2px;
+    }
+
+    .calendar-weekday {
+        font-size: 0.65rem;
+        padding: 5px 0;
+    }
+
+}

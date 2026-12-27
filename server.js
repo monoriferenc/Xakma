@@ -377,14 +377,304 @@ app.get('/api/news', requireLogin, (req, res) => {
 });
 
 // 3. Események
+// ==========================================
+// ESEMÉNYEK API
+// ==========================================
+
+// ==========================================
+// 3. ESEMÉNYEK & NAPTÁR API
+// ==========================================
+
+
+// Összes esemény lekérése
 app.get('/api/events', requireLogin, (req, res) => {
+
     const connection = kapcsolat();
-    connection.connect();
-    connection.query('SELECT * FROM events ORDER BY event_date ASC', (err, rows) => {
-        connection.end();
-        if (err) return res.status(500).json({ error: 'Hiba az események lekérésekor.' });
-        res.json(rows);
+
+    connection.connect((connectError) => {
+
+        if (connectError) {
+            console.error('MySQL kapcsolat hiba:', connectError);
+
+            return res.status(500).json({
+                error: 'Nem sikerült kapcsolódni az adatbázishoz.'
+            });
+        }
+
+        const sql = `
+            SELECT
+                id,
+                title,
+                DATE_FORMAT(event_date, '%Y-%m-%d') AS event_date,
+                TIME_FORMAT(event_time, '%H:%i') AS event_time,
+                category,
+                location,
+                description,
+                created_by,
+                created_at
+            FROM events
+            ORDER BY event_date ASC, event_time ASC
+        `;
+
+        connection.query(sql, (error, events) => {
+
+            connection.end();
+
+            if (error) {
+                console.error('Esemény lekérési hiba:', error);
+
+                return res.status(500).json({
+                    error: 'Nem sikerült betölteni az eseményeket.'
+                });
+            }
+
+            res.json(events);
+
+        });
+
     });
+
+});
+
+
+// ==========================================
+// ÚJ ESEMÉNY LÉTREHOZÁSA
+// ==========================================
+
+app.post('/api/events', requireLogin, (req, res) => {
+
+    const {
+        title,
+        event_date,
+        event_time,
+        category,
+        location,
+        description
+    } = req.body;
+
+
+    // Kötelező mezők ellenőrzése
+    if (
+        typeof title !== 'string' ||
+        !title.trim() ||
+        !event_date ||
+        !event_time ||
+        !category ||
+        typeof location !== 'string' ||
+        !location.trim()
+    ) {
+        return res.status(400).json({
+            error: 'Minden kötelező mezőt ki kell tölteni!'
+        });
+    }
+
+
+    // Kategóriák ellenőrzése
+    const allowedCategories = [
+        'Megbeszélés',
+        'Rendezvény',
+        'Képzés',
+        'Határidő'
+    ];
+
+    if (!allowedCategories.includes(category)) {
+
+        return res.status(400).json({
+            error: 'Érvénytelen eseménykategória.'
+        });
+
+    }
+
+
+    // Dátum és idő formátumának ellenőrzése
+    if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(event_date) ||
+        !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(event_time)
+    ) {
+        return res.status(400).json({
+            error: 'Érvénytelen dátum vagy időpont.'
+        });
+    }
+
+
+    const connection = kapcsolat();
+
+    connection.connect((connectError) => {
+
+        if (connectError) {
+
+            console.error(connectError);
+
+            return res.status(500).json({
+                error: 'Adatbázis-kapcsolati hiba.'
+            });
+
+        }
+
+
+        const sql = `
+            INSERT INTO events (
+                title,
+                event_date,
+                event_time,
+                category,
+                location,
+                description,
+                created_by
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        `;
+
+
+        const values = [
+            title.trim(),
+            event_date,
+            event_time,
+            category,
+            location.trim(),
+            typeof description === 'string' ? description.trim() : null,
+            req.session.user.id
+        ];
+
+
+        connection.query(sql, values, (error, result) => {
+
+            connection.end();
+
+            if (error) {
+
+                console.error('Esemény mentési hiba:', error);
+
+                return res.status(500).json({
+                    error: 'Az esemény mentése nem sikerült.'
+                });
+
+            }
+
+
+            res.status(201).json({
+
+                success: true,
+
+                message: 'Az esemény sikeresen létrejött!',
+
+                eventId: result.insertId
+
+            });
+
+        });
+
+    });
+
+});
+
+
+// ==========================================
+// ESEMÉNY TÖRLÉSE
+// ==========================================
+
+app.delete('/api/events/:id', requireLogin, (req, res) => {
+
+    const eventId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+
+        return res.status(400).json({
+            error: 'Érvénytelen eseményazonosító.'
+        });
+
+    }
+
+
+    const connection = kapcsolat();
+
+    connection.connect((connectError) => {
+
+        if (connectError) {
+
+            console.error(connectError);
+
+            return res.status(500).json({
+                error: 'Adatbázis-kapcsolati hiba.'
+            });
+
+        }
+
+
+        connection.query(
+            'DELETE FROM events WHERE id = ?',
+            [eventId],
+            (error, result) => {
+
+                connection.end();
+
+                if (error) {
+
+                    console.error('Esemény törlési hiba:', error);
+
+                    return res.status(500).json({
+                        error: 'Az esemény törlése nem sikerült.'
+                    });
+
+                }
+
+
+                if (result.affectedRows === 0) {
+
+                    return res.status(404).json({
+                        error: 'Az esemény nem található.'
+                    });
+
+                }
+
+
+                res.json({
+                    success: true,
+                    message: 'Az esemény sikeresen törölve.'
+                });
+
+            }
+        );
+
+    });
+
+});
+
+
+// Esemény törlése
+app.delete('/api/events/:id', requireLogin, async (req, res) => {
+    try {
+        const eventId = Number(req.params.id);
+
+        if (!Number.isSafeInteger(eventId) || eventId <= 0) {
+            return res.status(400).json({
+                error: 'Érvénytelen eseményazonosító.'
+            });
+        }
+
+        const [result] = await db.execute(
+            'DELETE FROM events WHERE id = ?',
+            [eventId]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'Az esemény nem található.'
+            });
+        }
+
+        res.json({
+            success: true,
+            message: 'Az esemény sikeresen törölve.'
+        });
+
+    } catch (error) {
+        console.error('Esemény törlési hiba:', error);
+
+        res.status(500).json({
+            error: 'Az esemény törlése nem sikerült.'
+        });
+    }
 });
 
 // 4. Munkatársak (Telefonkönyv)

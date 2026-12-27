@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vállalati Intranet Portál - XakmaIntra</title>
+
+    <!-- Bootstrap 5.3.9 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+
+
+</head>
+
+<body>
+    <!-- 1. AUTH NÉZET (Bejelentkezés és Regisztráció) -->
+    <div id="authView" class="min-vh-100 d-flex align-items-center justify-content-center p-3 d-none">
+        <div class="card p-4 p-sm-5 shadow-sm border-0 rounded-4" style="max-width: 450px; width: 100%;">
+            <div class="text-center mb-4">
+                <div class="bg-primary text-white rounded-3 d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 48px; height: 48px; background-color: var(--primary-accent) !important;">
+                    <i class="bi bi-layers-fill fs-4"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Xakma<span style="color: var(--primary-accent);">Intra</span></h4>
+                <p class="text-muted small mb-0">Vállalati Intranet Portál</p>
+            </div>
+
+            <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4">
+                <li class="nav-item">
+                    <button id="tabLoginBtn" class="nav-link active py-1 small fw-semibold"
+                        type="button">Bejelentkezés</button>
+                </li>
+                <li class="nav-item">
+                    <button id="tabRegisterBtn" class="nav-link py-1 small fw-semibold text-muted"
+                        type="button">Regisztráció</button>
+                </li>
+            </ul>
+
+            <div id="authErrorAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+            <div id="authSuccessAlert" class="alert alert-success py-2 small d-none" role="alert"></div>
+
+            <!-- Bejelentkezési űrlap -->
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label small fw-semibold">Munkahelyi e-mail cím</label>
+                    <input type="email" class="form-control" id="loginEmail" value="anna.kovacs@xakma.hu" required>
+                </div>
+                <div class="mb-4">
+                    <label for="loginPassword" class="form-label small fw-semibold">Jelszó</label>
+                    <input type="password" class="form-control" id="loginPassword" value="jelszo123" required>
+                </div>
+                <button type="submit" id="loginSubmitBtn"
+                    class="btn btn-accent w-100 py-2 fw-medium">Bejelentkezés</button>
+            </form>
+
+            <!-- Regisztrációs űrlap -->
+            <form id="registerForm" class="d-none">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Vezetéknév *</label>
+                        <input type="text" class="form-control" id="regLastName" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Keresztnév *</label>
+                        <input type="text" class="form-control" id="regFirstName" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">E-mail cím *</label>
+                    <input type="email" class="form-control" id="regEmail" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Részleg *</label>
+                        <select class="form-select" id="regDepartment">
+                            <option value="Fejlesztés">Fejlesztés</option>
+                            <option value="HR">HR</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="IT">IT</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Munkakör *</label>
+                        <input type="text" class="form-control" id="regRole" required>
+                    </div>
+                </div>
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Születésnap</label>
+                        <input type="date" class="form-control" id="regBirthday">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Jelszó (min. 6 kar.) *</label>
+                        <input type="password" class="form-control" id="regPassword" minlength="6" required>
+                    </div>
+                </div>
+                <button type="submit" id="regSubmitBtn" class="btn btn-accent w-100 py-2 fw-medium">Fiók
+                    létrehozása</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. FŐ ALKALMAZÁS KERET (APP SHELL) -->
+    <div id="appView" class="d-none">
+        <!-- BAL OLDALI MENÜ -->
+        <nav class="navbar navbar-expand-lg sidebar p-0 align-items-stretch" aria-label="Oldalsáv navigáció">
+            <div class="offcanvas-lg offcanvas-start d-flex flex-column w-100" tabindex="-1" id="intranetSidebar">
+                <div class="offcanvas-header d-flex align-items-center justify-content-between px-4 w-100"
+                    style="height: 68px; border-bottom: 1px solid #f1f5f9;">
+                    <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="#" data-route="dashboard">
+                        <div class="bg-primary text-white rounded-3 d-flex align-items-center justify-content-center"
+                            style="width: 34px; height: 34px; background-color: var(--primary-accent) !important;">
+                            <i class="bi bi-layers-fill"></i>
+                        </div>
+                        <span class="fw-bold fs-5 text-dark">Xakma<span
+                                style="color: var(--primary-accent);">Intra</span></span>
+                    </a>
+                    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas"
+                        data-bs-target="#intranetSidebar"></button>
+                </div>
+
+                <div class="offcanvas-body d-flex flex-column p-0 flex-grow-1 overflow-y-auto">
+                    <div class="p-3 flex-grow-1 sidebar-nav">
+                        <div class="sidebar-section-title pt-1">Áttekintés</div>
+                        <ul class="navbar-nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" data-route="dashboard">
+                                    <i class="bi bi-grid-1x2-fill"></i> Irányítópult
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-route="news">
+                                    <i class="bi bi-newspaper"></i> Vállalati hírek
+                                    <span id="unreadNewsBadge" class="badge rounded-pill bg-danger ms-auto"
+                                        style="font-size: 0.7rem;">0</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-route="events">
+                                    <i class="bi bi-calendar-event"></i> Események & Naptár
+                                </a>
+                            </li>
+                        </ul>
+
+                        <div class="sidebar-section-title">Munkavégzés & HR</div>
+                        <ul class="navbar-nav flex-column">
+                            <li class="nav-item"><a class="nav-link" href="#" data-route="colleagues"><i
+                                        class="bi bi-people"></i> Munkatársak</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-route="leave"><i
+                                        class="bi bi-airplane"></i> Szabadságigénylés</a></li>
+                            <li class="nav-item"><a class="nav-link" href="#" data-route="documents"><i
+                                        class="bi bi-folder2-open"></i> Dokumentumtár</a></li>
+                        </ul>
+
+                        <div class="sidebar-section-title">Támogatás & Fiók</div>
+                        <ul class="navbar-nav flex-column">
+                            <li class="nav-item"><a class="nav-link" href="#" data-route="helpdesk"><i
+                                        class="bi bi-headset"></i> IT Helpdesk</a></li>
+                            <li class="nav-item mt-2 pt-2 border-top">
+                                <a class="nav-link logout-link text-danger" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#logoutConfirmModal">
+                                    <i class="bi bi-box-arrow-right"></i> Kijelentkezés
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Alsó felhasználói blokk -->
+                    <div class="p-3 border-top bg-light-subtle mt-auto">
+                        <div class="d-flex align-items-center gap-2 p-2 rounded-3 bg-white border">
+                            <img id="sidebarUserAvatar" src="" alt="Profilkép" class="rounded-circle" width="38"
+                                height="38">
+                            <div class="overflow-hidden flex-grow-1">
+                                <div id="sidebarUserName" class="fw-semibold text-truncate small">-</div>
+                                <div id="sidebarUserRole" class="text-muted text-truncate" style="font-size: 0.75rem;">-
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- FŐ TARTALMI TERÜLET -->
+        <div class="main-wrapper d-flex flex-column min-vh-100">
+            <!-- FELSŐ NAVBAR -->
+            <nav class="navbar topbar sticky-top px-3 px-lg-4 bg-white border-bottom" style="height: 68px;">
+                <div class="container-fluid px-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="offcanvas"
+                            data-bs-target="#intranetSidebar">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="position-relative d-none d-sm-block" style="width: 320px;">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i
+                                        class="bi bi-search"></i></span>
+                                <input id="globalSearchInput" class="form-control bg-light border-start-0 ps-0"
+                                    type="search" placeholder="Keresés...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-accent btn-sm px-3 py-2 rounded-3 fw-medium" type="button"
+                            data-bs-toggle="modal" data-bs-target="#newRequestModal">
+                            <i class="bi bi-plus-lg me-1"></i> Új igénylés
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- DINAMIKUS OLDALBETÖLTŐ KONTÉNER -->
+            <main id="viewContainer" class="p-3 p-lg-4 flex-grow-1"></main>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         GLOBÁLIS MODALOK
+         ========================================== -->
+    <!-- Új hír közzététele Modal -->
+    <div class="modal fade" id="createNewsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form id="createNewsForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Új vállalati hír közzététele</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Hír címe *</label>
+                            <input type="text" id="newsTitleInput" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Kategória *</label>
+                            <select id="newsCategoryInput" class="form-select" required>
+                                <option value="Általános">Általános</option>
+                                <option value="HR & Szabályzat">HR & Szabályzat</option>
+                                <option value="IT & Biztonság">IT & Biztonság</option>
+                                <option value="Rendezvény">Rendezvény</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Tartalom *</label>
+                            <textarea id="newsContentInput" class="form-control" rows="5" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Mégse</button>
+                        <button type="submit" class="btn btn-accent">Közzététel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hír részletek olvasása Modal -->
+    <div class="modal fade" id="readNewsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <span id="modalNewsCategory" class="badge bg-primary-subtle text-primary mb-1">Kategória</span>
+                        <h5 class="modal-title fw-bold" id="modalNewsTitle">Hír címe</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-muted small mb-3 pb-2 border-bottom" id="modalNewsMeta">Közzétéve</div>
+                    <div id="modalNewsBody" style="white-space: pre-line;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Új esemény létrehozása Modal -->
+    <div class="modal fade" id="createEventModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="createEventForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Új esemény rögzítése</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Esemény megnevezése *</label>
+                            <input type="text" id="eventTitleInput" class="form-control"
+                                placeholder="pl. Q4 Csapatépítő" required>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Dátum *</label>
+                                <input type="date" id="eventDateInput" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Kezdés időpontja *</label>
+                                <input type="time" id="eventTimeInput" class="form-control" value="10:00" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Kategória *</label>
+                                <select id="eventCategoryInput" class="form-select" required>
+                                    <option value="Megbeszélés">Megbeszélés</option>
+                                    <option value="Rendezvény">Rendezvény</option>
+                                    <option value="Képzés">Képzés</option>
+                                    <option value="Határidő">Határidő</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Helyszín *</label>
+                                <input type="text" id="eventLocationInput" class="form-control"
+                                    placeholder="pl. Nagy tárgyaló / Online" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Rövid leírás</label>
+                            <textarea id="eventDescInput" class="form-control" rows="3"
+                                placeholder="További részletek..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Mégse</button>
+                        <button type="submit" class="btn btn-accent">Esemény mentése</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<script>
+    // ==========================================
+// ESEMÉNYEK & NAPTÁR LOGIKA
+// ==========================================
+let currentCalendarDate = new Date();
+let loadedEvents = [];
+
+function renderCalendarGrid() {
+    const grid = document.getElementById('calendarGrid');
+    const monthLabel = document.getElementById('calendarMonthLabel');
+    if (!grid || !monthLabel) return;
+
+    const year = currentCalendarDate.getFullYear();
+    const month = currentCalendarDate.getMonth();
+    const monthNames = ['Január', 'Február', 'Március', 'Április', 'Május', 'Június', 'Július', 'Augusztus', 'Szeptember', 'Október', 'November', 'December'];
+    
+    monthLabel.textContent = `${year}. ${monthNames[month]}`;
+
+    const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Hétfő = 0
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    let html = '';
+    // Üres cellák a hónap első napja előtt
+    for (let i = 0; i < firstDayIndex; i++) {
+        html += `<div class="p-2 border rounded bg-light opacity-50" style="min-height: 75px;"></div>`;
+    }
+
+    // Hónap napjai
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = dateStr === todayStr;
+        const dayEvents = loadedEvents.filter(ev => String(ev.event_date || '').startsWith(dateStr));
+
+        html += `
+            <div class="p-2 border rounded bg-white d-flex flex-column justify-content-between ${isToday ? 'border-primary border-2' : ''}" style="min-height: 75px;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small fw-bold ${isToday ? 'text-primary' : 'text-dark'}">${day}</span>
+                    ${isToday ? '<span class="badge bg-primary" style="font-size: 0.6rem;">Ma</span>' : ''}
+                </div>
+                <div class="mt-1 d-flex flex-column gap-1">
+                    ${dayEvents.map(ev => `
+                        <div class="badge bg-primary-subtle text-primary text-truncate text-start fw-normal" style="font-size: 0.68rem;" title="${escapeHTML(ev.title)}">
+                            ${escapeHTML(ev.title)}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+    grid.innerHTML = html;
+}
+
+function changeCalendarMonth(delta) {
+    currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+    renderCalendarGrid();
+}
+
+</script>
+    <!-- Új igénylés Modal -->
+    <div class="modal fade" id="newRequestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="newRequestForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Új igénylés rögzítése</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Igénylés típusa *</label>
+                            <select id="requestType" class="form-select" required>
+                                <option value="it_ticket">IT Helpdesk hibajegy</option>
+                                <option value="task">Saját feladat létrehozása</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Tárgy / Megnevezés *</label>
+                            <input type="text" id="requestSubject" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Részletes leírás</label>
+                            <textarea id="requestDescription" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Mégse</button>
+                        <button type="submit" class="btn btn-accent">Beküldés</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kijelentkezés Modal -->
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-body text-center p-4">
+                    <h6 class="fw-bold mb-2">Biztosan kijelentkezel?</h6>
+                    <p class="text-muted small mb-3">A munkameneted lezárul.</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light btn-sm flex-grow-1"
+                            data-bs-dismiss="modal">Mégse</button>
+                        <button type="button" id="confirmLogoutBtn"
+                            class="btn btn-danger btn-sm flex-grow-1">Kijelentkezés</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5.3.9 JS – csak egyszer töltjük be -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Fejlesztői API-cím. Éles környezetben állítsd a szervered címére.
+        const API_BASE_URL = 'http://localhost:3000/api';
+        let loadedNewsItems = [];
+        const READ_NEWS_KEY = 'xakmaintra_read_news_ids';
+
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function safeBootstrapColor(value) {
+            const allowed = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'];
+            return allowed.includes(value) ? value : 'primary';
+        }
+
+        function showViewError(container, message = 'Az oldal betöltése nem sikerült.') {
+            if (container) container.innerHTML =
+                `<div class="alert alert-danger" role="alert">${escapeHTML(message)}</div>`;
+        }
+
+        function updateUnreadNewsBadge() {
+            const badge = document.getElementById('unreadNewsBadge');
+            if (!badge) return;
+            const readIds = getReadNewsIds();
+            const count = loadedNewsItems.filter(item => !readIds.some(id => String(id) === String(item.id))).length;
+            badge.textContent = String(count);
+            badge.classList.toggle('d-none', count === 0);
+        }
+
+        function setActiveRoute(route) {
+            document.querySelectorAll('[data-route]').forEach(link => {
+                link.classList.toggle('active', link.dataset.route === route);
+            });
+        }
+
+        // ==========================================
+        // NÉZETVÁLTÁS (Auth vs. Portál)
+        // ==========================================
+        function showAuthView(logoutMessage = '') {
+            document.getElementById('appView').classList.add('d-none');
+            document.getElementById('authView').classList.remove('d-none');
+
+            const successAlert = document.getElementById('authSuccessAlert');
+            if (logoutMessage) {
+                successAlert.textContent = logoutMessage;
+                successAlert.classList.remove('d-none');
+            } else {
+                successAlert.classList.add('d-none');
+            }
+        }
+
+        function showAppView() {
+            document.getElementById('authView').classList.add('d-none');
+            document.getElementById('appView').classList.remove('d-none');
+            loadRoute('dashboard');
+        }
+
+        // ==========================================
+        // HITELESÍTETT FETCH
+        // ==========================================
+        async function authFetch(endpoint, options = {}) {
+            const headers = new Headers(options.headers || {});
+            if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
+                headers.set('Content-Type', 'application/json');
+            }
+            const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+                ...options, credentials: 'include', headers
+            });
+            if (res.status === 401 || res.status === 403) {
+                showAuthView();
+                throw new Error('A munkamenet lejárt. Jelentkezz be újra.');
+            }
+            return res;
+        }
+
+        // ==========================================
+        // OLVASOTT HÍREK ÁLLAPOTKEZELÉSE
+        // ==========================================
+        function getReadNewsIds() {
+            try {
+                return JSON.parse(localStorage.getItem(READ_NEWS_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function markNewsAsRead(id) {
+            const readIds = getReadNewsIds();
+            if (!readIds.includes(id)) {
+                readIds.push(id);
+                localStorage.setItem(READ_NEWS_KEY, JSON.stringify(readIds));
+            }
+            updateUnreadNewsBadge();
+        }
+
+        function openNewsModal(newsId) {
+            const item = loadedNewsItems.find(n => String(n.id) === String(newsId));
+            if (!item) return;
+
+            // Állapot mentése és a kártya borderének azonnali semlegesítése
+            markNewsAsRead(newsId);
+            const cardEl = document.getElementById(`news-card-${newsId}`);
+            if (cardEl) {
+                cardEl.classList.add('is-read');
+                const unreadBadge = cardEl.querySelector('.unread-pill');
+                if (unreadBadge) unreadBadge.remove();
+            }
+
+            // Modal adatainak feltöltése
+            document.getElementById('modalNewsCategory').textContent = item.category;
+            document.getElementById('modalNewsTitle').textContent = item.title;
+            document.getElementById('modalNewsMeta').textContent = `Közzétéve: ${item.relativeTime}`;
+            document.getElementById('modalNewsBody').textContent = item.content || item.excerpt;
+
+            // Modal megnyitása
+            const modal = new bootstrap.Modal(document.getElementById('readNewsModal'));
+            modal.show();
+        }
+
+        // ==========================================
+        // NAVIGÁCIÓ ÉS NÉZETEK BETÖLTÉSE (loadRoute)
+        // ==========================================
+        document.querySelectorAll('[data-route]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const route = link.dataset.route;
+                setActiveRoute(route);
+                loadRoute(route);
+                const sidebar = document.getElementById('intranetSidebar');
+                if (window.innerWidth < 992 && sidebar && sidebar.classList.contains('show')) {
+                    bootstrap.Offcanvas.getOrCreateInstance(sidebar).hide();
+                }
+            });
+        });
+
+        async function loadRoute(route) {
+            const container = document.getElementById('viewContainer');
+            setActiveRoute(route);
+            container.innerHTML = '<div class="text-muted small" role="status">Betöltés...</div>';
+
+            try {
+                if (route === 'dashboard') {
+                    const res = await authFetch('/dashboard');
+                    const data = await res.json();
+
+                    document.getElementById('sidebarUserName').textContent = data.currentUser.fullName;
+                    document.getElementById('sidebarUserRole').textContent = data.currentUser.role;
+                    document.getElementById('sidebarUserAvatar').src = data.currentUser.avatarUrl;
+
+                    const badge = document.getElementById('unreadNewsBadge');
+                    badge.textContent = data.header.unreadNewsCount;
+                    badge.classList.toggle('d-none', Number(data.header.unreadNewsCount) === 0);
+
+                    container.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-1">Jó reggelt, ${escapeHTML(data.header.greetingName)}! 👋</h4>
+                                <p class="text-muted small mb-0">${escapeHTML(data.header.currentDateFormatted)}</p>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-sm-6 col-xl-3"><div class="card p-3"><div class="text-muted small">Szabadság</div><div class="fs-5 fw-bold">${escapeHTML(data.stats.vacationDays)} nap</div></div></div>
+                            <div class="col-sm-6 col-xl-3"><div class="card p-3"><div class="text-muted small">Nyitott feladatok</div><div class="fs-5 fw-bold">${escapeHTML(data.stats.openTasks)} db</div></div></div>
+                            <div class="col-sm-6 col-xl-3"><div class="card p-3"><div class="text-muted small">IT Hibajegyek</div><div class="fs-5 fw-bold">${escapeHTML(data.stats.inProgressTickets)} aktív</div></div></div>
+                            <div class="col-sm-6 col-xl-3"><div class="card p-3"><div class="text-muted small">Irodában ma</div><div class="fs-5 fw-bold">${escapeHTML(data.stats.inOfficeCount)} fő</div></div></div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Friss közlemények</h5>
+                                <a href="#" onclick="loadRoute('news'); return false;" class="small text-decoration-none">Összes megtekintése &rarr;</a>
+                            </div>
+                            ${data.announcements.map(a => `
+                                <div class="border-bottom py-2">
+                                    <span class="badge bg-${safeBootstrapColor(a.badgeColor)}-subtle text-${safeBootstrapColor(a.badgeColor)}">${escapeHTML(a.category)}</span>
+                                    <h6 class="fw-semibold mt-1 mb-1">${escapeHTML(a.title)}</h6>
+                                    <p class="text-muted small mb-0">${escapeHTML(a.excerpt)}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (route === 'news') {
+                    const res = await authFetch('/news');
+                    loadedNewsItems = await res.json();
+                    const readIds = getReadNewsIds();
+
+                    updateUnreadNewsBadge();
+
+                    container.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-1">Vállalati hírek</h4>
+                                <p class="text-muted small mb-0">Kattints bármelyik bejegyzésre a teljes tartalom megnyitásához.</p>
+                            </div>
+                            <button class="btn btn-accent btn-sm px-3 py-2 rounded-3" data-bs-toggle="modal" data-bs-target="#createNewsModal">
+                                <i class="bi bi-plus-lg me-1"></i> Új hír közzététele
+                            </button>
+                        </div>
+                        <div class="row g-3">
+                            ${loadedNewsItems.map(n => {
+                        const isRead = readIds.some(id => String(id) === String(n.id));
+                        return `
+                                    <div class="col-12">
+                                        <div id="news-card-${escapeHTML(n.id)}"
+                                             class="card news-card p-4 ${isRead ? 'is-read' : ''}"
+                                             data-news-id="${escapeHTML(n.id)}" role="button" tabindex="0">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge bg-${safeBootstrapColor(n.badge_color)}-subtle text-${safeBootstrapColor(n.badge_color)}">
+                                                        ${escapeHTML(n.category)}
+                                                    </span>
+                                                    ${!isRead ? '<span class="badge bg-primary unread-pill" style="font-size: 0.65rem;">Új</span>' : ''}
+                                                </div>
+                                                <small class="text-muted">${escapeHTML(n.relativeTime)}</small>
+                                            </div>
+                                            <h5 class="news-title fw-bold mb-2">${escapeHTML(n.title)}</h5>
+                                            <p class="text-muted small mb-3">${escapeHTML(n.excerpt)}</p>
+                                            <div class="d-flex align-items-center text-primary small fw-medium">
+                                                <span>Teljes hír elolvasása</span>
+                                                <i class="bi bi-arrow-right ms-1"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                    }).join('')}
+                        </div>
+                    `;
+                    container.querySelectorAll('[data-news-id]').forEach(card => {
+                        const open = () => openNewsModal(card.dataset.newsId);
+                        card.addEventListener('click', open);
+                        card.addEventListener('keydown', event => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                open();
+                            }
+                        });
+                    });
+                } else if (route === 'events') {
+                    const res = await authFetch('/events');
+                    const items = await res.json();
+                    container.innerHTML = `<h4 class="fw-bold mb-3">Események & Naptár</h4>` + items.map(ev => `
+                        <div class="card p-3 mb-2"><strong>${escapeHTML(ev.title)}</strong> – ${escapeHTML(String(ev.event_date || '').split('T')[0])} (${escapeHTML(ev.location)})</div>
+                    `).join('');
+                } else if (route === 'colleagues') {
+                    const res = await authFetch('/colleagues');
+                    const users = await res.json();
+                    container.innerHTML = `<h4 class="fw-bold mb-3">Munkatársak</h4><div class="row g-3">` + users.map(u => `
+                        <div class="col-md-4"><div class="card p-3"><strong>${escapeHTML(u.name)}</strong><div class="small text-primary">${escapeHTML(u.role)} (${escapeHTML(u.department)})</div><div class="small text-muted">${escapeHTML(u.email)}</div></div></div>
+                    `).join('') + `</div>`;
+                } else if (route === 'leave') {
+                    const res = await authFetch('/leave');
+                    const data = await res.json();
+                    container.innerHTML = `<h4 class="fw-bold mb-3">Szabadságigénylés</h4><p>Elérhető keret: <strong>${escapeHTML(data.remainingDays)} nap</strong></p>`;
+                } else if (route === 'documents') {
+                    const res = await authFetch('/documents');
+                    const docs = await res.json();
+                    container.innerHTML = `<h4 class="fw-bold mb-3">Dokumentumtár</h4>` + docs.map(d => `
+                        <div class="card p-3 mb-2"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>${escapeHTML(d.title)} (${escapeHTML(d.category)})</div>
+                    `).join('');
+                } else if (route === 'helpdesk') {
+                    const res = await authFetch('/helpdesk');
+                    const { tickets, tasks } = await res.json();
+                    container.innerHTML = `<h4 class="fw-bold mb-3">IT Helpdesk & Feladatok</h4><h6>Hibajegyek: ${tickets.length} db • Feladatok: ${tasks.length} db</h6>`;
+                }
+            } catch (err) {
+                console.error('Oldalbetöltési hiba:', err);
+                if (err.message !== 'A munkamenet lejárt. Jelentkezz be újra.') {
+                    showViewError(container, err.message || 'Az oldal betöltése közben hiba történt.');
+                }
+            }
+        }
+
+        // ==========================================
+        // AUTH ÉS MODAL ŰRLAPOK KEZELÉSE
+        // ==========================================
+        const tabLoginBtn = document.getElementById('tabLoginBtn');
+        const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const authErrorAlert = document.getElementById('authErrorAlert');
+
+        tabLoginBtn.addEventListener('click', () => {
+            tabLoginBtn.classList.add('active'); tabLoginBtn.classList.remove('text-muted');
+            tabRegisterBtn.classList.remove('active'); tabRegisterBtn.classList.add('text-muted');
+            loginForm.classList.remove('d-none'); registerForm.classList.add('d-none');
+            authErrorAlert.classList.add('d-none');
+        });
+
+        tabRegisterBtn.addEventListener('click', () => {
+            tabRegisterBtn.classList.add('active'); tabRegisterBtn.classList.remove('text-muted');
+            tabLoginBtn.classList.remove('active'); tabLoginBtn.classList.add('text-muted');
+            registerForm.classList.remove('d-none'); loginForm.classList.add('d-none');
+            authErrorAlert.classList.add('d-none');
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            authErrorAlert.classList.add('d-none');
+            const button = document.getElementById('loginSubmitBtn');
+            button.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/login`, {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value.trim(),
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'A bejelentkezés nem sikerült.');
+                loginForm.reset();
+                showAppView();
+            } catch (err) {
+                authErrorAlert.textContent = err.message || 'Hálózati hiba történt.';
+                authErrorAlert.classList.remove('d-none');
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            authErrorAlert.classList.add('d-none');
+            const button = document.getElementById('regSubmitBtn');
+            button.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/register`, {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        lastName: document.getElementById('regLastName').value.trim(),
+                        firstName: document.getElementById('regFirstName').value.trim(),
+                        email: document.getElementById('regEmail').value.trim(),
+                        department: document.getElementById('regDepartment').value,
+                        role: document.getElementById('regRole').value.trim(),
+                        birthday: document.getElementById('regBirthday').value,
+                        password: document.getElementById('regPassword').value
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'A regisztráció nem sikerült.');
+                registerForm.reset();
+                showAppView();
+            } catch (err) {
+                authErrorAlert.textContent = err.message || 'Hálózati hiba történt.';
+                authErrorAlert.classList.remove('d-none');
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        // Új hír közzététele
+        document.getElementById('createNewsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('newsTitleInput').value.trim();
+            const category = document.getElementById('newsCategoryInput').value;
+            const content = document.getElementById('newsContentInput').value.trim();
+
+            if (!title || !content) return;
+
+            try {
+                const res = await authFetch('/news', {
+                    method: 'POST',
+                    body: JSON.stringify({ title, category, content })
+                });
+
+                if (res.ok) {
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('createNewsModal')).hide();
+                    e.target.reset();
+                    loadRoute('news'); // Újratölti a listát a szerverről
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    alert('Szerver hiba a mentéskor: ' + (errData.error || res.statusText));
+                }
+            } catch (err) {
+                console.warn('A szerver nem érhető el, helyi megjelenítés használata:', err);
+
+                // Helyi (kliensoldali) megjelenítés, ha a backend nem fut
+                const newItem = {
+                    id: Date.now(),
+                    title: title,
+                    category: category,
+                    badge_color: 'primary',
+                    excerpt: content.length > 120 ? content.substring(0, 120) + '...' : content,
+                    content: content,
+                    relativeTime: 'Épp most'
+                };
+
+                loadedNewsItems.unshift(newItem);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('createNewsModal')).hide();
+                e.target.reset();
+
+                // Újrarajzolja a hírek nézetét a frissített tömbből
+                const container = document.getElementById('viewContainer');
+                const readIds = getReadNewsIds();
+                updateUnreadNewsBadge();
+
+                // Ha a hírek oldalon vagyunk, frissítjük a kártyákat
+                const rowContainer = container.querySelector('.row.g-3');
+                if (rowContainer) {
+                    const cardHtml = `
+                        <div class="col-12">
+                            <div id="news-card-${newItem.id}" class="card news-card p-4" data-news-id="${newItem.id}" role="button" tabindex="0">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-primary-subtle text-primary">${escapeHTML(newItem.category)}</span>
+                                        <span class="badge bg-primary unread-pill" style="font-size: 0.65rem;">Új</span>
+                                    </div>
+                                    <small class="text-muted">${escapeHTML(newItem.relativeTime)}</small>
+                                </div>
+                                <h5 class="news-title fw-bold mb-2">${escapeHTML(newItem.title)}</h5>
+                                <p class="text-muted small mb-3">${escapeHTML(newItem.excerpt)}</p>
+                                <div class="d-flex align-items-center text-primary small fw-medium">
+                                    <span>Teljes hír elolvasása</span>
+                                    <i class="bi bi-arrow-right ms-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    rowContainer.insertAdjacentHTML('afterbegin', cardHtml);
+                    const addedCard = document.getElementById(`news-card-${newItem.id}`);
+                    if (addedCard) {
+                        addedCard.addEventListener('click', () => openNewsModal(newItem.id));
+                    }
+                }
+            }
+        });
+        // Új igénylés beküldése
+        document.getElementById('newRequestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await authFetch('/requests', {
+                method: 'POST',
+                body: JSON.stringify({
+                    type: document.getElementById('requestType').value,
+                    subject: document.getElementById('requestSubject').value.trim(),
+                    description: document.getElementById('requestDescription').value.trim()
+                })
+            });
+            if (res.ok) {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('newRequestModal')).hide();
+                e.target.reset();
+                loadRoute('dashboard');
+            }
+        });
+
+        // Kijelentkezés
+        document.getElementById('confirmLogoutBtn').addEventListener('click', async () => {
+            const button = document.getElementById('confirmLogoutBtn');
+            button.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/logout`, {
+                    method: 'POST', credentials: 'include'
+                });
+                if (!res.ok) throw new Error('A kijelentkezés nem sikerült.');
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('logoutConfirmModal')).hide();
+                showAuthView('Sikeresen kijelentkeztél a fiókodból.');
+            } catch (err) {
+                alert(err.message || 'Hálózati hiba történt kijelentkezés közben.');
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        // Indulási ellenőrzés
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/me`, { credentials: 'include' });
+                if (res.ok) showAppView();
+                else showAuthView();
+            } catch {
+                showAuthView();
+            }
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const createNewsForm = document.getElementById('createNewsForm');
+            const newsListContainer = document.getElementById('newsListContainer'); // Ezt írd át a saját konténered ID-jára!
+            const createNewsModalEl = document.getElementById('createNewsModal');
+
+            // Hírek betöltése localStorage-ból az oldal megnyitásakor
+            let savedNews = JSON.parse(localStorage.getItem('xakma_news')) || [];
+            savedNews.forEach(news => renderNewsCard(news));
+
+            // Űrlap beküldése (Közzététel gomb)
+            createNewsForm.addEventListener('submit', function (e) {
+                e.preventDefault(); // Megakadályozza az oldal újratöltését
+
+                // Adatok kiolvasása az űrlapból
+                const title = document.getElementById('newsTitleInput').value.trim();
+                const category = document.getElementById('newsCategoryInput').value;
+                const content = document.getElementById('newsContentInput').value.trim();
+
+                if (!title || !content) return;
+
+                // Új hír objektum létrehozása
+                const newPost = {
+                    id: Date.now(),
+                    title: title,
+                    category: category,
+                    content: content,
+                    date: 'Épp most',
+                    isNew: true
+                };
+
+                // Mentés a tömbbe és a localStorage-ba
+                savedNews.unshift(newPost);
+                localStorage.setItem('xakma_news', JSON.stringify(savedNews));
+
+                // Megjelenítés az oldalon (a lista tetején)
+                renderNewsCard(newPost, true);
+
+                // Űrlap ürítése és modal bezárása
+                createNewsForm.reset();
+                const modalInstance = bootstrap.Modal.getInstance(createNewsModalEl) || new bootstrap.Modal(createNewsModalEl);
+                modalInstance.hide();
+            });
+
+            // Kártya HTML generálása és beszúrása (a képernyőképen látható dizájn alapján)
+            function renderNewsCard(news, prepend = false) {
+                if (!newsListContainer) return;
+
+                const card = document.createElement('div');
+                card.className = 'card mb-3 shadow-sm border-0'; // Igazítsd a saját CSS osztályaidhoz
+                card.innerHTML = `
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary me-1">${escapeHTML(news.category)}</span>
+                        ${news.isNew ? '<span class="badge bg-secondary">Új</span>' : ''}
+                    </div>
+                    <small class="text-muted">${escapeHTML(news.date)}</small>
+                </div>
+                <h5 class="card-title fw-bold mb-1">${escapeHTML(news.title)}</h5>
+                <p class="card-text text-muted mb-2">${escapeHTML(news.content)}</p>
+                <a href="#" class="text-decoration-none small fw-semibold">Teljes hír elolvasása &rarr;</a>
+            </div>
+        `;
+
+                if (prepend) {
+                    newsListContainer.prepend(card);
+                } else {
+                    newsListContainer.appendChild(card);
+                }
+            }
+
+            // Biztonsági segédfüggvény (XSS védelem)
+            function escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag]));
+            }
+        });
+
+    </script>
+</body>
+
+</html>
